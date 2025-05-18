@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "802262589478",
+    "project_id": "codemagic-b2d76",
+    "storage_bucket": "codemagic-b2d76.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802262589478:android:e2e9c731ed63a368d606e7",
+        "android_client_info": {
+          "package_name": "com.example.meals"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiil-gHKuhwcAcaOEgpmWh7jxyF8wgBS0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
