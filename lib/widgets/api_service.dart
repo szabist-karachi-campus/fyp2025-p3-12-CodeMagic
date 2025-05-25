@@ -10,7 +10,7 @@ class APIService {
       'Content-Type': 'application/json',
     };
 
-    var url = Uri.http("192.168.18.160:3000", "/otp-login");
+    var url = Uri.http("192.168.18.164:3000", "/otp-login");
 
     var response = await client.post(
       url,

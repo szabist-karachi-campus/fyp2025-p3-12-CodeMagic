@@ -133,7 +133,8 @@ import 'package:meals/screens/QuizScreen.dart';
 import 'package:meals/screens/QuizScreen1.dart';
 
 class CategoriesScreen extends StatefulWidget {
-  const CategoriesScreen({super.key, required this.availableMeals});
+  final String token;
+  const CategoriesScreen({super.key, required this.availableMeals ,required this.token});
 
   final List<Meal> availableMeals;
 
@@ -157,6 +158,7 @@ late AnimationController _animationController;
 
   @override
   void initState() {
+     var token = widget.token;
     super.initState();
     _animationController = AnimationController(
       vsync: this,
@@ -272,10 +274,11 @@ late AnimationController _animationController;
               ),
               TextButton(
                 onPressed: () {
+                  var token;
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const QuizScreen1()),
+                        builder: (context) =>  QuizScreen1(token: token,)),
                   );
                 },
                 child: Container(

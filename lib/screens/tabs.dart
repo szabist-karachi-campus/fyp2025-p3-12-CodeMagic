@@ -186,6 +186,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
       {
         'page': CategoriesScreen(
           availableMeals: meals,
+          token: _token ?? '',
         ),
         'title': 'Topics',
       },
