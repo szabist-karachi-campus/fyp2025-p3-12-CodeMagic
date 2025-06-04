@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:meals/widgets/config.dart';
 import 'dart:convert';
 import 'package:rive/rive.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key});
+  final String token;
+  const QuizScreen({required this.token,super.key});
 
   @override
   _QuizScreenState createState() => _QuizScreenState();
@@ -15,16 +18,26 @@ class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
   int _score = 0;
   List<String?> _selectedAnswers = [];
+  late SharedPreferences prefs;
+  late String userId;
+
 
   @override
   void initState() {
     super.initState();
     fetchQuestions();
+     Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
+    
+    userId = jwtDecodedToken['_id'];
+  }
+
+  void initSharedPref() async {
+    prefs = await SharedPreferences.getInstance();
   }
 
   Future<void> fetchQuestions() async {
     final response =
-        await http.get(Uri.parse('http://192.168.18.160:3000/questions'));
+        await http.get(Uri.parse(quiz));
     if (response.statusCode == 200) {
       setState(() {
         _questions = json.decode(response.body);
@@ -36,18 +49,21 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
-  void _checkAnswer(String selectedAnswer) {
-    setState(() {
-      // Update the selected answer for the current question
-      _selectedAnswers[_currentIndex] = selectedAnswer;
+ void _checkAnswer(String selectedAnswer) {
+  if (_selectedAnswers[_currentIndex] != null) return; // Prevent double answering
 
-      // Update the score only if the first answer is correct
-      if (_questions[_currentIndex]['answer'] == selectedAnswer &&
-          _selectedAnswers[_currentIndex] == null) {
-        _score++;
-      }
-    });
-  }
+  setState(() {
+    _selectedAnswers[_currentIndex] = selectedAnswer;
+
+    int correctIndex = _questions[_currentIndex]['answer'];
+    String correctAnswer = _questions[_currentIndex]['options'][correctIndex];
+
+    if (selectedAnswer == correctAnswer) {
+      _score++;
+    }
+  });
+}
+
 
   void _goToNextQuestion() {
     if (_currentIndex < _questions.length - 1) {
@@ -65,121 +81,200 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
+  // void _resetQuiz() {
+  //   setState(() {
+  //     _currentIndex = 0;
+  //     _score = 0;
+  //     _selectedAnswers = List.filled(_questions.length, null);
+  //   });
+  // }
   void _resetQuiz() {
-    setState(() {
-      _currentIndex = 0;
-      _score = 0;
-      _selectedAnswers = List.filled(_questions.length, null);
-    });
+  setState(() {
+    _questions.shuffle(); // Shuffle the question list
+    _currentIndex = 0;
+    _score = 0;
+    _selectedAnswers = List.filled(_questions.length, null);
+  });
+}
+
+Future<void> _submitScore() async {
+  print(userId);
+  final response = await http.post(
+    Uri.parse(saveScore),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode({
+      '_id': userId, // Replace with actual user identifier
+      
+      'quiz1': _score,
+    }),
+  );
+
+  if (response.statusCode == 200) {
+    print('Score saved successfully!');
+  } else {
+    print('Failed to save score: ${response.body}');
+
   }
+}
+
+
 
   @override
   Widget build(BuildContext context) {
+     
     if (_questions.isEmpty) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    // Show results screen if the quiz is complete
-    if (_currentIndex >= _questions.length) {
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Quiz Completed',
-            style: TextStyle(color: Colors.white),
+
+
+// Show results screen if the quiz is complete
+if (_currentIndex >= _questions.length) {
+  //String finalmarks = '$_score';
+  _submitScore();
+  return Scaffold(
+    appBar: AppBar(
+      title: const Text(
+        'Quiz Completed',
+        style: TextStyle(color: Colors.white),
+      ),
+      iconTheme: const IconThemeData(color: Colors.white),
+      backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
+    ),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              'Your Score: $_score / ${_questions.length}',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
           ),
-          iconTheme: const IconThemeData(color: Colors.white),
-          backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
-        ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Your Score: $_score / ${_questions.length}',
-                style:
-                    const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: _resetQuiz,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 2, 49, 129), // Base color
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      // Light shadow
-                      const BoxShadow(
-                        color: Colors.white,
-                        offset: Offset(-4, -4),
-                        blurRadius: 6,
+          const SizedBox(height: 20),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _questions.length,
+            itemBuilder: (context, index) {
+              final question = _questions[index];
+              final correctAnswer = question['options'][question['answer']];
+              final userAnswer = _selectedAnswers[index];
+
+              final isCorrect = userAnswer == correctAnswer;
+
+              return Card(
+                color: isCorrect ? Colors.green[50] : Colors.red[50],
+                margin: const EdgeInsets.symmetric(vertical: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Q${index + 1}: ${question['question']}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      // Dark shadow
-                      BoxShadow(
-                        color: Colors.grey.shade600,
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
+                      const SizedBox(height: 6),
+                      Text('Correct Answer: $correctAnswer',
+                          style: const TextStyle(color: Colors.green)),
+                      Text(
+                        'Your Answer: ${userAnswer ?? "No answer"}',
+                        style: TextStyle(
+                          color: isCorrect ? Colors.green : Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
-                  child: const Text(
-                    "Retry Quiz",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white, // Text color
-                    ),
-                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 2, 49, 129), // Base color
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      // Light shadow
-                      const BoxShadow(
-                        color: Colors.white,
-                        offset: Offset(-4, -4),
-                        blurRadius: 6,
-                      ),
-                      // Dark shadow
-                      BoxShadow(
-                        color: Colors.grey.shade600,
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: const Text(
-                    "Back to Home",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white, // Text color
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        ),
-      );
-    }
+          const SizedBox(height: 20),
+          Center(
+            child: Column(
+              children: [
+                TextButton(
+                  onPressed: _resetQuiz,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 60),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 2, 49, 129),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        const BoxShadow(
+                          color: Colors.white,
+                          offset: Offset(-4, -4),
+                          blurRadius: 6,
+                        ),
+                        BoxShadow(
+                          color: Colors.grey.shade600,
+                          offset: const Offset(4, 4),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: const Text(
+                      "Retry Quiz",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 12, horizontal: 60),
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 2, 49, 129),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        const BoxShadow(
+                          color: Colors.white,
+                          offset: Offset(-4, -4),
+                          blurRadius: 6,
+                        ),
+                        BoxShadow(
+                          color: Colors.grey.shade600,
+                          offset: const Offset(4, 4),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: const Text(
+                      "Back to Home",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          'Quiz 1',
+          'Quiz 2',
           style: TextStyle(color: Colors.white),
         ),
         backgroundColor: const Color.fromRGBO(0, 11, 88, 1),

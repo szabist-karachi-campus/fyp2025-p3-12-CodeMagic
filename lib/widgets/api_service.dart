@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:meals/models/login_response_model.dart';
 import 'package:http/http.dart' as http;
+import 'package:meals/widgets/config.dart';
 
 class APIService {
   static var client = http.Client();
@@ -10,7 +11,7 @@ class APIService {
       'Content-Type': 'application/json',
     };
 
-    var url = Uri.http("192.168.18.164:3000", "/otp-login");
+    var url = Uri.http(uri, way);
 
     var response = await client.post(
       url,
@@ -30,7 +31,7 @@ class APIService {
       'Content-Type': 'application/json',
     };
 
-    var url = Uri.http("192.168.18.160:3000", "/otp-verify");
+    var url = Uri.http(uri, anotherWay);
 
     var response = await client.post(
       url,

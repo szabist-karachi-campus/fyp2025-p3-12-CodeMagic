@@ -1,39 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:meals/widgets/config.dart';
 
 class TicTacToeScreen extends StatefulWidget {
-  const TicTacToeScreen({super.key});
+  final String token;
+  const TicTacToeScreen({required this.token, super.key});
 
   @override
   _TicTacToeScreenState createState() => _TicTacToeScreenState();
 }
 
 class _TicTacToeScreenState extends State<TicTacToeScreen> {
-  List _questions = []; // Store all questions (MCQs + True/False)
-  int _currentIndex = 0; // Current question index
-  int _score = 0; // User's score
-  bool _isLoading = true; // Loading state
-  final Map<int, String> _selectedAnswers = {}; // Store selected answers
+  List _questions = [];
+  int _currentIndex = 0;
+  int _score = 0;
+  bool _isLoading = true;
+  List<String?> _selectedAnswers = [];
+  late SharedPreferences prefs;
+  late String userId;
 
   @override
   void initState() {
     super.initState();
     fetchQuestions();
+    Map<String, dynamic> jwtDecodedToken = JwtDecoder.decode(widget.token);
+    userId = jwtDecodedToken['_id'];
   }
 
   Future<void> fetchQuestions() async {
     try {
-      final mcqResponse =
-          await http.get(Uri.parse('http://192.168.18.160:3000/questions2'));
-      final tfResponse =
-          await http.get(Uri.parse('http://192.168.18.160:3000/truefalse'));
-
-      if (mcqResponse.statusCode == 200 && tfResponse.statusCode == 200) {
+      final mcqResponse = await http.get(Uri.parse(quiz2));
+      if (mcqResponse.statusCode == 200) {
         setState(() {
-          final mcqs = json.decode(mcqResponse.body);
-          final trueFalseQuestions = json.decode(tfResponse.body);
-          _questions = [...mcqs, ...trueFalseQuestions];
+          _questions = json.decode(mcqResponse.body);
+          _selectedAnswers = List.filled(_questions.length, null);
           _isLoading = false;
         });
       } else {
@@ -45,97 +48,191 @@ class _TicTacToeScreenState extends State<TicTacToeScreen> {
   }
 
   void _checkAnswer(String selectedAnswer) {
-    if (_questions[_currentIndex]['answer'].toString().toLowerCase() ==
-        selectedAnswer.toLowerCase()) {
-      _score++;
-    }
+    if (_selectedAnswers[_currentIndex] != null) return;
+
     setState(() {
       _selectedAnswers[_currentIndex] = selectedAnswer;
-      _currentIndex++;
+      int correctIndex = _questions[_currentIndex]['answer'];
+      String correctAnswer = _questions[_currentIndex]['options'][correctIndex];
+      if (selectedAnswer == correctAnswer) {
+        _score++;
+      }
     });
   }
 
+  void _goToNextQuestion() {
+    if (_currentIndex < _questions.length - 1) {
+      setState(() {
+        _currentIndex++;
+      });
+    } else {
+      setState(() {
+        _currentIndex++;
+      });
+    }
+  }
+
   void _goToPreviousQuestion() {
+    if (_currentIndex > 0) {
+      setState(() {
+        _currentIndex--;
+      });
+    }
+  }
+
+  void _resetQuiz() {
     setState(() {
-      if (_currentIndex > 0) _currentIndex--;
+      _questions.shuffle();
+      _currentIndex = 0;
+      _score = 0;
+      _selectedAnswers = List.filled(_questions.length, null);
     });
+  }
+
+  Future<void> _submitScore() async {
+    final response = await http.post(
+      Uri.parse(saveProject),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'_id': userId, 'project': _score}),
+    );
+
+    if (response.statusCode == 200) {
+      print('Score saved successfully!');
+    } else {
+      print('Failed to save score: ${response.body}');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          title: const Text(
-            'Tic Tac Toe Project',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
-          iconTheme: const IconThemeData(color: Colors.white),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+    if (_questions.isEmpty) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_currentIndex >= _questions.length) {
+      _submitScore();
       return Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Tic Tac Toe Project',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
+          title: const Text('Quiz Completed', style: TextStyle(color: Colors.white)),
           iconTheme: const IconThemeData(color: Colors.white),
+          backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
         ),
-        body: Center(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
-              const Text(
-                'Quiz Completed!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              Center(
+                child: Text(
+                  'Your Score: $_score / ${_questions.length}',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
               ),
-              const SizedBox(height: 16),
-              Text('Your Score: $_score/${_questions.length}',
-                  style: const TextStyle(fontSize: 18)),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    _currentIndex = 0;
-                    _score = 0;
-                    _selectedAnswers.clear();
-                  });
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 2, 49, 129),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      const BoxShadow(
-                        color: Colors.white,
-                        offset: Offset(-4, -4),
-                        blurRadius: 6,
+              const SizedBox(height: 20),
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _questions.length,
+                itemBuilder: (context, index) {
+                  final question = _questions[index];
+                  final correctAnswer = question['options'][question['answer']];
+                  final userAnswer = _selectedAnswers[index];
+                  final isCorrect = userAnswer == correctAnswer;
+
+                  return Card(
+                    color: isCorrect ? Colors.green[50] : Colors.red[50],
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Q${index + 1}: ${question['question']}',
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 6),
+                          Text('Correct Answer: $correctAnswer',
+                              style: const TextStyle(color: Colors.green)),
+                          Text(
+                            'Your Answer: ${userAnswer ?? "No answer"}',
+                            style: TextStyle(
+                              color: isCorrect ? Colors.green : Colors.red,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      BoxShadow(
-                        color: Colors.grey.shade600,
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: const Text(
-                    "Restart Quiz",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
                     ),
-                  ),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: Column(
+                  children: [
+                    TextButton(
+                      onPressed: _resetQuiz,
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
+                        decoration: BoxDecoration(
+                          color: const Color.fromARGB(255, 2, 49, 129),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            const BoxShadow(
+                              color: Colors.white,
+                              offset: Offset(-4, -4),
+                              blurRadius: 6,
+                            ),
+                            BoxShadow(
+                              color: Colors.grey.shade600,
+                              offset: const Offset(4, 4),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          "Retry Quiz",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
+                        decoration: BoxDecoration(
+                          color: const Color.fromARGB(255, 2, 49, 129),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            const BoxShadow(
+                              color: Colors.white,
+                              offset: Offset(-4, -4),
+                              blurRadius: 6,
+                            ),
+                            BoxShadow(
+                              color: Colors.grey.shade600,
+                              offset: const Offset(4, 4),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          "Back to Home",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -144,101 +241,73 @@ class _TicTacToeScreenState extends State<TicTacToeScreen> {
       );
     }
 
-    final currentQuestion = _questions[_currentIndex];
-    final isTrueFalse = currentQuestion['options'] == null;
-
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          'Tic Tac Toe Project',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Tic Tac Toe', style: TextStyle(color: Colors.white)),
         backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Tic Tac Toe Code in C',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
+            // C Code at the top
             Container(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(8),
+                color: const Color.fromARGB(255, 236, 236, 236),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blueGrey, width: 1),
               ),
-              child: const SingleChildScrollView(
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Text(
                   _cCode,
-                  style: TextStyle(fontFamily: 'monospace', fontSize: 18),
+                  style: const TextStyle(fontFamily: 'Courier', fontSize: 12),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Text(
-              'Question ${_currentIndex + 1} of ${_questions.length}',
+              'Question ${_currentIndex + 1} / ${_questions.length}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              _questions[_currentIndex]['question'],
               style: const TextStyle(fontSize: 18),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
-            Text(
-              currentQuestion['question'],
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            if (isTrueFalse) ...[
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _selectedAnswers[_currentIndex] == 'true'
-                      ? const Color.fromRGBO(0, 11, 88, 1)
-                      : Colors.blue,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () => _checkAnswer('true'),
-                child: const Text('True'),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _selectedAnswers[_currentIndex] == 'false'
-                      ? const Color.fromRGBO(0, 11, 88, 1)
-                      : Colors.blue,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () => _checkAnswer('false'),
-                child: const Text('False'),
-              ),
-            ] else ...[
-              ...currentQuestion['options'].map<Widget>((option) {
-                return ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _selectedAnswers[_currentIndex] == option
-                        ? const Color.fromRGBO(0, 11, 88, 1)
-                        : Colors.blue,
-                    foregroundColor: Colors.white,
+            const SizedBox(height: 20),
+            ..._questions[_currentIndex]['options'].map<Widget>((option) {
+              bool isSelected = _selectedAnswers[_currentIndex] == option;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => _checkAnswer(option),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isSelected
+                          ? const Color.fromARGB(255, 2, 49, 129)
+                          : Colors.blue,
+                    ),
+                    child: Text(option, style: const TextStyle(color: Colors.white)),
                   ),
-                  onPressed: () => _checkAnswer(option),
-                  child: Text(option),
-                );
-              }).toList(),
-            ],
-            const SizedBox(height: 24),
+                ),
+              );
+            }).toList(),
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (_currentIndex > 0)
-                  ElevatedButton(
-                    onPressed: _goToPreviousQuestion,
-                    child: const Text('Previous'),
-                  ),
                 ElevatedButton(
-                  onPressed: _currentIndex < _questions.length - 1
-                      ? () => _checkAnswer('')
-                      : null,
+                  onPressed: _currentIndex > 0 ? _goToPreviousQuestion : null,
+                  child: const Text('Previous'),
+                ),
+                ElevatedButton(
+                  onPressed: _goToNextQuestion,
                   child: const Text('Next'),
                 ),
               ],
@@ -265,25 +334,23 @@ void initializeBoard() {
 }
 
 void printBoard() {
-    printf("\n");
+    printf("\\n");
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
             printf(" %c ", board[i][j]);
             if (j < 2) printf("|");
         }
-        printf("\n");
-        if (i < 2) printf("---|---|---\n");
+        printf("\\n");
+        if (i < 2) printf("---|---|---\\n");
     }
-    printf("\n");
+    printf("\\n");
 }
 
 int isWinner() {
-    // Check rows and columns
     for (int i = 0; i < 3; i++) {
         if (board[i][0] == board[i][1] && board[i][1] == board[i][2]) return 1;
         if (board[0][i] == board[1][i] && board[1][i] == board[2][i]) return 1;
     }
-    // Check diagonals
     if (board[0][0] == board[1][1] && board[1][1] == board[2][2]) return 1;
     if (board[0][2] == board[1][1] && board[1][1] == board[2][0]) return 1;
     return 0;
@@ -307,7 +374,7 @@ void makeMove() {
     int col = (choice - 1) % 3;
 
     if (choice < 1 || choice > 9 || board[row][col] == 'X' || board[row][col] == 'O') {
-        printf("Invalid move! Try again.\n");
+        printf("Invalid move! Try again.\\n");
         makeMove();
     } else {
         board[row][col] = currentPlayer;
@@ -320,7 +387,7 @@ void switchPlayer() {
 
 int main() {
     initializeBoard();
-    printf("Welcome to Tic Tac Toe!\n");
+    printf("Welcome to Tic Tac Toe!\\n");
 
     while (1) {
         printBoard();
@@ -328,13 +395,13 @@ int main() {
 
         if (isWinner()) {
             printBoard();
-            printf("Player %c wins!\n", currentPlayer);
+            printf("Player %c wins!\\n", currentPlayer);
             break;
         }
 
         if (isDraw()) {
             printBoard();
-            printf("It's a draw!\n");
+            printf("It's a draw!\\n");
             break;
         }
 
@@ -343,6 +410,4 @@ int main() {
 
     return 0;
 }
-
-// C code here...
 ''';

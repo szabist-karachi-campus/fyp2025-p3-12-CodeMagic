@@ -131,9 +131,11 @@ import 'package:meals/widgets/category.dart';
 import 'package:meals/widgets/meal.dart';
 import 'package:meals/screens/QuizScreen.dart';
 import 'package:meals/screens/QuizScreen1.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class CategoriesScreen extends StatefulWidget {
   final String token;
+ 
   const CategoriesScreen({super.key, required this.availableMeals ,required this.token});
 
   final List<Meal> availableMeals;
@@ -143,14 +145,22 @@ class CategoriesScreen extends StatefulWidget {
 }
 
 class _CategoriesScreenState extends State<CategoriesScreen>
+
     with SingleTickerProviderStateMixin {
 late AnimationController _animationController;
   //late VideoPlayerController _videoController;
 
+ late String _token;
 
 
 
-
+//  Future<void> _loadToken() async {
+//    Navigator.push(
+//                     context,
+//                     MaterialPageRoute(
+//                         builder: (context) =>  QuizScreen1(token: _token ,)),
+//                   );
+//   }
 
 
 
@@ -158,7 +168,7 @@ late AnimationController _animationController;
 
   @override
   void initState() {
-     var token = widget.token;
+     _token= widget.token;
     super.initState();
     _animationController = AnimationController(
       vsync: this,
@@ -177,6 +187,7 @@ late AnimationController _animationController;
   //       _videoController.setLooping(true);
   //       _videoController.play();
   //     });
+  
    }
 
   /////////////////////////////////////////////////////////////IMPORTANT//////////////////
@@ -240,7 +251,7 @@ late AnimationController _animationController;
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const QuizScreen()),
+                    MaterialPageRoute(builder: (context) => QuizScreen(token: _token ,)),
                   );
                 },
                 child: Container(
@@ -274,11 +285,11 @@ late AnimationController _animationController;
               ),
               TextButton(
                 onPressed: () {
-                  var token;
+                  
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) =>  QuizScreen1(token: token,)),
+                        builder: (context) =>  QuizScreen1(token: _token ,)),
                   );
                 },
                 child: Container(
@@ -323,7 +334,7 @@ late AnimationController _animationController;
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const TicTacToeScreen(),
+        builder: (context) => TicTacToeScreen(token: _token ,),
       ),
     );
   },

@@ -122,7 +122,7 @@ ElevatedButton(
 ),
 
                   Text(
-          '🔥 Streak: $streak / $bestStreak',
+          '🔥 Streak: $streak / 10',
           
           style: TextStyle(fontWeight: FontWeight.bold),
         ),

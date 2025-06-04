@@ -1,4 +1,10 @@
-const url = "http://192.168.18.164:3000/";
+import 'package:meals/models/login_response_model.dart';
+
+
+const url = "http://192.168.18.76:3000/";
+const uri = "192.168.18.76:3000";
+const way = "/otp-login";
+const anotherWay = "/otp-verify";
 //const registration = "${url}register";
 const registration = "${url}register";
 const login = '${url}login';
@@ -9,12 +15,19 @@ const forgotpassword = '${url}forgotPassword';
 const changeUsername = '${url}newName';
 const getAll = '${url}getAll';
 const showStreak = '${url}getStreak';
-const showUpdateStreak = '${url}updateStreak';
+const  showUpdateStreak = '${url}updateStreak';
+const quiz = '${url}questions';
+const quiz1 = '${url}questions1';
+const quiz2 ='${url}questions2';
+const saveScore ='${url}saveScore';
+const saveScore1 ='${url}saveScore1';
+const saveProject = '${url}saveProject';
+const tF = '${url}truefalse';
 
 
 class Config {
   static const String appName = "Shopping App";
-  static const String apiURL = "192.168.18.164:3000";
+  static const String apiURL = "192.168.18.76:3000";
   static const String otpLoginAPI = "/users/otpLogin";
   static const String verifyOTPAPI = "/users/verifyOTP";
 }

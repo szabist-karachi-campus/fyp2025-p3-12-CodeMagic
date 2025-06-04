@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decoder/jwt_decoder.dart';
+import 'package:meals/widgets/config.dart';
 import 'dart:convert';
 import 'package:rive/rive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +37,7 @@ class _QuizScreenState extends State<QuizScreen1> {
 
   Future<void> fetchQuestions() async {
     final response =
-        await http.get(Uri.parse('http://192.168.18.164:3000/questions1'));
+        await http.get(Uri.parse(quiz1));
     if (response.statusCode == 200) {
       setState(() {
         _questions = json.decode(response.body);
@@ -97,13 +98,14 @@ class _QuizScreenState extends State<QuizScreen1> {
 }
 
 Future<void> _submitScore() async {
+  print(userId);
   final response = await http.post(
-    Uri.parse('http://192.168.18.164:3000/saveScore'),
+    Uri.parse(saveScore1),
     headers: {'Content-Type': 'application/json'},
     body: jsonEncode({
       '_id': userId, // Replace with actual user identifier
       
-      'quiz1': _score,
+      'quiz2': _score,
     }),
   );
 
@@ -111,6 +113,7 @@ Future<void> _submitScore() async {
     print('Score saved successfully!');
   } else {
     print('Failed to save score: ${response.body}');
+
   }
 }
 
@@ -118,110 +121,17 @@ Future<void> _submitScore() async {
 
   @override
   Widget build(BuildContext context) {
-     _submitScore();
+     
     if (_questions.isEmpty) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    // // Show results screen if the quiz is complete
-    // if (_currentIndex >= _questions.length) {
-    //   return Scaffold(
-    //     appBar: AppBar(
-    //       title: const Text(
-    //         'Quiz Completed',
-    //         style: TextStyle(color: Colors.white),
-    //       ),
-    //       iconTheme: const IconThemeData(color: Colors.white),
-    //       backgroundColor: const Color.fromRGBO(0, 11, 88, 1),
-    //     ),
-    //     body: Center(
-    //       child: Column(
-    //         mainAxisAlignment: MainAxisAlignment.center,
-    //         children: [
-    //           Text(
-    //             'Your Score: $_score / ${_questions.length}',
-    //             style:
-    //                 const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-    //           ),
-    //           const SizedBox(height: 20),
-    //           TextButton(
-    //             onPressed: _resetQuiz,
-    //             child: Container(
-    //               padding:
-    //                   const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
-    //               decoration: BoxDecoration(
-    //                 color: const Color.fromARGB(255, 2, 49, 129), // Base color
-    //                 borderRadius: BorderRadius.circular(12),
-    //                 boxShadow: [
-    //                   // Light shadow
-    //                   const BoxShadow(
-    //                     color: Colors.white,
-    //                     offset: Offset(-4, -4),
-    //                     blurRadius: 6,
-    //                   ),
-    //                   // Dark shadow
-    //                   BoxShadow(
-    //                     color: Colors.grey.shade600,
-    //                     offset: const Offset(4, 4),
-    //                     blurRadius: 6,
-    //                   ),
-    //                 ],
-    //               ),
-    //               child: const Text(
-    //                 "Retry Quiz",
-    //                 style: TextStyle(
-    //                   fontSize: 16,
-    //                   fontWeight: FontWeight.bold,
-    //                   color: Colors.white, // Text color
-    //                 ),
-    //               ),
-    //             ),
-    //           ),
-    //           const SizedBox(height: 10),
-    //           TextButton(
-    //             onPressed: () {
-    //               Navigator.pop(context);
-    //             },
-    //             child: Container(
-    //               padding:
-    //                   const EdgeInsets.symmetric(vertical: 12, horizontal: 60),
-    //               decoration: BoxDecoration(
-    //                 color: const Color.fromARGB(255, 2, 49, 129), // Base color
-    //                 borderRadius: BorderRadius.circular(12),
-    //                 boxShadow: [
-    //                   // Light shadow
-    //                   const BoxShadow(
-    //                     color: Colors.white,
-    //                     offset: Offset(-4, -4),
-    //                     blurRadius: 6,
-    //                   ),
-    //                   // Dark shadow
-    //                   BoxShadow(
-    //                     color: Colors.grey.shade600,
-    //                     offset: const Offset(4, 4),
-    //                     blurRadius: 6,
-    //                   ),
-    //                 ],
-    //               ),
-    //               child: const Text(
-    //                 "Back to Home",
-    //                 style: TextStyle(
-    //                   fontSize: 16,
-    //                   fontWeight: FontWeight.bold,
-    //                   color: Colors.white, // Text color
-    //                 ),
-    //               ),
-    //             ),
-    //           ),
-    //         ],
-    //       ),
-    //     ),
-    //   );
-    // }
 
 
 // Show results screen if the quiz is complete
 if (_currentIndex >= _questions.length) {
+  //String finalmarks = '$_score';
+  _submitScore();
   return Scaffold(
     appBar: AppBar(
       title: const Text(
