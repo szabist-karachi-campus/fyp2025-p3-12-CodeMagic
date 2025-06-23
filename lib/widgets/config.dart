@@ -1,8 +1,8 @@
 import 'package:meals/models/login_response_model.dart';
 
 
-const url = "http://192.168.18.76:3000/";
-const uri = "192.168.18.76:3000";
+const url = "http://192.168.18.160:3000/";
+const uri = "192.168.18.160:3000";
 const way = "/otp-login";
 const anotherWay = "/otp-verify";
 //const registration = "${url}register";
@@ -27,7 +27,7 @@ const amaal = '${url}leaderboard';
 
 class Config {
   static const String appName = "Shopping App";
-  static const String apiURL = "192.168.18.76:3000";
+  static const String apiURL = "192.168.18.160:3000";
   static const String otpLoginAPI = "/users/otpLogin";
   static const String verifyOTPAPI = "/users/verifyOTP";
 }

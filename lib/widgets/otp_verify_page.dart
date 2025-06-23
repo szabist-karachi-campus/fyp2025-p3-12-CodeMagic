@@ -312,7 +312,7 @@ class _OTPVerifyPageState extends State<OTPVerifyPage> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email not Verified Unfortunately!')),
+        const SnackBar(content: Text('Invalid OTP ,Email not Verified!')),
       );
 
       // Reset OTP input

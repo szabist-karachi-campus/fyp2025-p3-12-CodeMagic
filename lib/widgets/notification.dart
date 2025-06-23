@@ -194,7 +194,7 @@ class NotificationService extends ChangeNotifier {
     var platform = NotificationDetails(android: android);
 
     await _flutterLocalNotificationsPlugin.show(
-        0, "Demo instant notification", "Tap to do instaanttttttttt something", platform,
+        0, "Attention!", "You will now be notified for daily reminders", platform,
         payload: "Welcome to demo app");
   }
 
