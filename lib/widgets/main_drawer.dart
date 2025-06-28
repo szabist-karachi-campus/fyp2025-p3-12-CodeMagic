@@ -107,7 +107,7 @@ class _MainDrawerState extends ConsumerState<MainDrawer> {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const LeaderboardScreen()));
+                        builder: (context) =>  LeaderboardScreen(token: _token as String,)));
               },
             ),
             ListTile(

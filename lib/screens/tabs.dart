@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meals/screens/StreakScreen.dart';
 import 'package:meals/screens/categories.dart';
+import 'package:meals/screens/leaderboard.dart';
 import 'package:meals/widgets/home_view.dart';
 import 'package:meals/widgets/main_drawer.dart';
 import 'package:meals/providers/meals_provider.dart';
@@ -56,11 +57,16 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
         'title': 'Streak',
       },
       {
-        // 'page': const LeaderBoardScreen(),
-        // 'title': 'LeaderBoard',
+       
 
-         'page':  HomePage(),
-        'title': 'HomePage',
+         'page':  TabNavigationScreen(token: _token??'dfdsfdsf',),
+        'title': 'Assessments',
+      },
+      {
+       
+
+         'page':  LeaderboardScreen(token: _token,),
+        'title': 'LeaderBoard',
       },
     ];
 
@@ -87,8 +93,10 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.topic), label: 'Topics'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.repeat), label: 'Streak'),
+              icon: Icon(Icons.grade), label: 'Streak'),
           BottomNavigationBarItem(
+              icon: Icon(Icons.assessment), label: 'Assessments'),
+               BottomNavigationBarItem(
               icon: Icon(Icons.leaderboard), label: 'LeaderBoard'),
         ],
       ),

@@ -56,7 +56,7 @@ class UserScore {
 
 
 class LeaderboardScreen extends StatelessWidget {
-  const LeaderboardScreen({Key? key}) : super(key: key);
+   LeaderboardScreen({Key? key, required String token}) : super(key: key);
 
   
   Future<List<UserScore>> fetchLeaderboard() async {

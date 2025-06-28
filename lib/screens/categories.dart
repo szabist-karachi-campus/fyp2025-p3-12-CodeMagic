@@ -247,110 +247,110 @@ late AnimationController _animationController;
               mainAxisSpacing: 10,
             ),
             children: [
-              TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => QuizScreen(token: _token ,)),
-                  );
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 40, horizontal: 120),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 2, 49, 129),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      const BoxShadow(
-                        color: Colors.white,
-                        offset: Offset(-4, -4),
-                        blurRadius: 6,
-                      ),
-                      BoxShadow(
-                        color: Colors.grey.shade600,
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: const Text(
-                    "Quiz 1",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
+//               TextButton(
+//                 onPressed: () {
+//                   Navigator.push(
+//                     context,
+//                     MaterialPageRoute(builder: (context) => QuizScreen(token: _token ,)),
+//                   );
+//                 },
+//                 child: Container(
+//                   padding:
+//                       const EdgeInsets.symmetric(vertical: 40, horizontal: 120),
+//                   decoration: BoxDecoration(
+//                     color: const Color.fromARGB(255, 2, 49, 129),
+//                     borderRadius: BorderRadius.circular(16),
+//                     boxShadow: [
+//                       const BoxShadow(
+//                         color: Colors.white,
+//                         offset: Offset(-4, -4),
+//                         blurRadius: 6,
+//                       ),
+//                       BoxShadow(
+//                         color: Colors.grey.shade600,
+//                         offset: const Offset(4, 4),
+//                         blurRadius: 6,
+//                       ),
+//                     ],
+//                   ),
+//                   child: const Text(
+//                     "Quiz 1",
+//                     style: TextStyle(
+//                       fontSize: 16,
+//                       fontWeight: FontWeight.bold,
+//                       color: Colors.white,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               TextButton(
+//                 onPressed: () {
                   
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>  QuizScreen1(token: _token ,)),
-                  );
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 40, horizontal: 120),
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 2, 49, 129),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      const BoxShadow(
-                        color: Colors.white,
-                        offset: Offset(-4, -4),
-                        blurRadius: 6,
-                      ),
-                      BoxShadow(
-                        color: Colors.grey.shade600,
-                        offset: const Offset(4, 4),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: const Text(
-                    "Quiz 2",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ElevatedButton(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: const Color.fromARGB(255, 2, 49, 129), // blue background
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16), // rounded corners
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-     // optional padding
-  ),
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TicTacToeScreen(token: _token ,),
-      ),
-    );
-  },
-  child: const Text(
-    'Project',
-    style: TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.bold,
-      color: Colors.white,
-    ),
-  ),
-),
+//                   Navigator.push(
+//                     context,
+//                     MaterialPageRoute(
+//                         builder: (context) =>  QuizScreen1(token: _token ,)),
+//                   );
+//                 },
+//                 child: Container(
+//                   padding:
+//                       const EdgeInsets.symmetric(vertical: 40, horizontal: 120),
+//                   decoration: BoxDecoration(
+//                     color: const Color.fromARGB(255, 2, 49, 129),
+//                     borderRadius: BorderRadius.circular(12),
+//                     boxShadow: [
+//                       const BoxShadow(
+//                         color: Colors.white,
+//                         offset: Offset(-4, -4),
+//                         blurRadius: 6,
+//                       ),
+//                       BoxShadow(
+//                         color: Colors.grey.shade600,
+//                         offset: const Offset(4, 4),
+//                         blurRadius: 6,
+//                       ),
+//                     ],
+//                   ),
+//                   child: const Text(
+//                     "Quiz 2",
+//                     style: TextStyle(
+//                       fontSize: 16,
+//                       fontWeight: FontWeight.bold,
+//                       color: Colors.white,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//             ElevatedButton(
+//   style: ElevatedButton.styleFrom(
+//     backgroundColor: const Color.fromARGB(255, 2, 49, 129), // blue background
+//     shape: RoundedRectangleBorder(
+//       borderRadius: BorderRadius.circular(16), // rounded corners
+//     ),
+//     padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+//      // optional padding
+//   ),
+//   onPressed: () {
+//     Navigator.push(
+//       context,
+//       MaterialPageRoute(
+//         builder: (context) => TicTacToeScreen(token: _token ,),
+//       ),
+//     );
+//   },
+//   child: const Text(
+//     'Project',
+//     style: TextStyle(
+//       fontSize: 16,
+//       fontWeight: FontWeight.bold,
+//       color: Colors.white,
+//     ),
+//   ),
+// ),
 
-              const SizedBox(
-                height: 80,
-              ),
+              // const SizedBox(
+              //   height: 80,
+              // ),
               for (final category in availableCategories)
                 CategoryGridItem(
                   category: category,
