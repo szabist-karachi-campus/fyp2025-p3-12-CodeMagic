@@ -178,8 +178,8 @@ class NotificationService extends ChangeNotifier {
 
     await _flutterLocalNotificationsPlugin.periodicallyShow(
       0,
-      "",
-      "",
+      "CodeMagic",
+      "CodeMagic",
       interval,
       platform,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

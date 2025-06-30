@@ -57,10 +57,11 @@ class _MainDrawerState extends ConsumerState<MainDrawer> {
                     size: 48,
                     color: Color.fromRGBO(255, 244, 183, 1),
                   ),
+                  
                   const SizedBox(
                     width: 18,
                   ),
-                  Text('Keep Studing !',
+                  Text('CodeMagic',
                       style: Theme.of(context).textTheme.titleLarge!.copyWith(
                             color: const Color.fromRGBO(255, 254, 183, 1),
                           )),

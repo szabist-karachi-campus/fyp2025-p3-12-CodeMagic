@@ -71,7 +71,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(255, 244, 183, 1),
+      backgroundColor: const Color.fromARGB(255, 255, 255, 255),
       appBar: AppBar(
         title: Text(
           pages[_selectedPageIndex]['title'],
@@ -85,7 +85,7 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
       drawer: MainDrawer(onSelectScreen: (_) {}),
       body: pages[_selectedPageIndex]['page'],
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: const Color.fromRGBO(0, 106, 103, 1),
+        backgroundColor: const Color.fromARGB(255, 5, 5, 5),
         onTap: selectPage,
         currentIndex: _selectedPageIndex,
         selectedItemColor: Colors.yellow,
@@ -96,8 +96,8 @@ class _TabsScreenState extends ConsumerState<TabsScreen> {
               icon: Icon(Icons.grade), label: 'Streak'),
           BottomNavigationBarItem(
               icon: Icon(Icons.assessment), label: 'Assessments'),
-               BottomNavigationBarItem(
-              icon: Icon(Icons.leaderboard), label: 'LeaderBoard'),
+              //  BottomNavigationBarItem(
+              // icon: Icon(Icons.leaderboard), label: 'LeaderBoard'),
         ],
       ),
     );

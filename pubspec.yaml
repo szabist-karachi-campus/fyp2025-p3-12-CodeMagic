@@ -98,9 +98,9 @@ flutter:
     # - lib/assets/images/5.jpg
     # - lib/assets/images/6.jpeg
     # - lib/assets/images/7.jpeg
-    # - lib/assets/images/8.avif
+      - lib/assets/images/8.avif
 
-
+      - lib/assets/codemagic.png
 
 
 

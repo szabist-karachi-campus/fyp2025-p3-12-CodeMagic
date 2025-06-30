@@ -23,7 +23,7 @@ class CategoryGridItem extends StatelessWidget {
           //   category.color.withOpacity(0.9),
           // ], begin: Alignment.topLeft, end: Alignment.bottomRight),
           gradient: const LinearGradient(colors: [
-            Color.fromARGB(255, 1, 9, 116),
+            Color.fromARGB(255, 10, 20, 165),
             Color.fromARGB(255, 153, 81, 9),
           ], begin: Alignment.topLeft, end: Alignment.bottomRight),
         ),
