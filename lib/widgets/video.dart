@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:video_player/video_player.dart';
+/////////THISS PROJECT IS THE RESULT OF MY NON STOP EFFORTS AND HARD WORK OF ALMOST A YEAR 
+///tHIS IS AHMED IBRAHIM ///////////AND THIS IS MY EMAIL FOR ANY JOB OPPORTUNITES//
+///ahmedibrahim.skj@gmail.com
+
 
 // class SamplePlayer extends StatefulWidget {
 //   const SamplePlayer({super.key, required this.video});
@@ -35,6 +39,13 @@ import 'package:video_player/video_player.dart';
 //     );
 //   }
 // }
+
+
+
+
+
+
+
 class VideoDemo extends StatefulWidget {
   const VideoDemo({super.key, required this.video});
   final String video;

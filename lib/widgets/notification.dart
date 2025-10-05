@@ -154,7 +154,7 @@ class NotificationService extends ChangeNotifier {
   }
 
   Future scheduledNotification() async {
-    const interval = RepeatInterval.everyMinute;
+    const interval = RepeatInterval.everyMinute;////Streak maintains logging in every minute
 
     final bigPicture = BigPictureStyleInformation(
       DrawableResourceAndroidBitmap("codemagic"),

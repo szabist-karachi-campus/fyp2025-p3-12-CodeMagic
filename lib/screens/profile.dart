@@ -448,7 +448,7 @@ class _ProfileState extends State<Profile> {
       };
 
       var response = await http.post(
-        Uri.parse(getUserData1),
+        Uri.parse(showStreak),
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer ${widget.token}" // Add token to headers
@@ -460,13 +460,13 @@ class _ProfileState extends State<Profile> {
         var jsonResponse = jsonDecode(response.body);
         setState(() {
           name = jsonResponse['name'] ?? name;
-          tasks = jsonResponse['success'] ?? [];
+         
           if (jsonResponse.containsKey('token')) {
             prefs.setString('token', jsonResponse['token']);
           }
         });
       } else {
-        throw Exception("Failed to load tasks: ${response.statusCode}");
+        // throw Exception("Failed to load tasks: ${response.statusCode}");
       }
     } catch (e) {
       debugPrint("Error: $e");

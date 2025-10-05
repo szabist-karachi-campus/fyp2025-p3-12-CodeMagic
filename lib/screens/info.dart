@@ -282,28 +282,7 @@ class InfoScreen extends StatefulWidget {
 }
 
 class _InfoScreenState extends State<InfoScreen> {
-  // late VideoPlayerController _controller;
-  // bool _isInitialized = false;
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   // Initialize the video player controller with the video URL
-  //   _controller = VideoPlayerController.network(widget.meal.videoUrl)
-  //     ..initialize().then((_) {
-  //       setState(() {
-  //         _isInitialized = true; // Video is ready to be played
-  //       });
-  //     }).catchError((error) {
-  //       print("Error initializing video: $error"); // Error handling
-  //     });
-  // }
-
-  // @override
-  // void dispose() {
-  //   _controller.dispose(); // Dispose of the video player controller
-  //   super.dispose();
-  // }
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -332,32 +311,7 @@ class _InfoScreenState extends State<InfoScreen> {
             ),
             const SizedBox(height: 20),
 
-            // // Display the video if it's initialized
-            // if (_isInitialized)
-            //   Column(
-            //     children: [
-            //       AspectRatio(
-            //         aspectRatio: _controller.value.aspectRatio,
-            //         child: VideoPlayer(_controller),
-            //       ),
-            //       IconButton(
-            //         icon: Icon(
-            //           _controller.value.isPlaying
-            //               ? Icons.pause
-            //               : Icons.play_arrow,
-            //         ),
-            //         onPressed: () {
-            //           setState(() {
-            //             _controller.value.isPlaying
-            //                 ? _controller.pause()
-            //                 : _controller.play();
-            //           });
-            //         },
-            //       ),
-            //     ],
-            //   )
-            // else
-            //   const CircularProgressIndicator(), // Display a loading indicator while the video is initializing
+           
 
             const SizedBox(height: 40),
 
